@@ -39,6 +39,8 @@ const profiles={
   anthias:{speed:.99,size:.65,body:'#f68d85',shade:'#923767',height:.41,taste:{flakes:1}},
   gramma:{speed:.71,size:.53,body:'#9353cf',shade:'#5e2e86',height:.39,taste:{flakes:1}},
   cardinal:{speed:.61,size:.56,body:'#dbbb99',shade:'#775e50',height:.49,taste:{flakes:1}},
+  firefish:{speed:.72,size:.57,body:'#efb4a1',shade:'#b64131',height:.37,taste:{flakes:1}},
+  angel:{speed:1.04,size:.68,body:'#b764b4',shade:'#432c79',height:.55,taste:{flakes:.77,algae:.61}},
   school:{speed:1.11,size:.43,body:'#83ded5',shade:'#266d85',height:.38,taste:{flakes:1,algae:.12}}
 };
 const fish=[];
@@ -60,6 +62,9 @@ for(let i=0;i<8;i++)spawn('school',-2.55+i%4*1.03,4.72+Math.floor(i/4)*.59,2.34+
 spawn('gramma',.65,1.56,1.78);
 spawn('cardinal',3.04,2.52,3.54);
 spawn('cardinal',3.92,2.89,2.88,.89);
+
+spawn('firefish',-.24,2.52,2.72);
+spawn('angel',-4.39,3.10,3.00);
 
 const rocks=[], corals=[], solids=[];
 function rock(x,y,z,sx,sy,sz){
@@ -156,6 +161,37 @@ function stepCleaners(dt){
 }
 
 function drawShrimp(shrimp){
+  if(fishAtlas.naturalHeight>=904){
+    drawTexturedShrimp(shrimp);
+    return;
+  }
+  drawShrimpFallback(shrimp);
+}
+
+function drawTexturedShrimp(shrimp){
+  const q=project(shrimp.p);
+  const phase=elapsed*(shrimp.pace>.09?10:4.2)+shrimp.phase;
+  const facing=Math.cos(shrimp.heading)<0?-1:1;
+  const width=q.s*1.52*(.69+.31*Math.abs(Math.cos(shrimp.heading)));
+  const height=q.s*1.08;
+  const active=shrimp.guest?.cleanArrived;
+  const action=active?1.7:1;
+  ctx.save();ctx.translate(q.x,q.y);
+  ctx.scale(facing,1);
+  // Only the upper antennae and the feet breathe with the animation; the carapace stays stable.
+  const tileWidth=320,tileHeight=226,rows=16,band=tileHeight/rows;
+  for(let i=0;i<rows;i++){
+    const u=i/rows;
+    const antenna=Math.max(0,1-u*2.7),feet=Math.max(0,(u-.67)*2.8);
+    const wiggle=Math.sin(phase+i*.29)*width*(antenna*.027+feet*.023*(shrimp.pace>.09?1.8:.65))*action;
+    const extra=i===rows-1?0:1.2;
+    ctx.drawImage(fishAtlas,320,678+i*band,tileWidth,band+extra,
+      -width*.41+wiggle,-height*.69+i*height/rows,width,height/rows+.26);
+  }
+  ctx.restore();
+}
+
+function drawShrimpFallback(shrimp){
   const q=project(shrimp.p);
   const stride=elapsed*(shrimp.pace>.09?11:3.3)+shrimp.phase;
   const active=shrimp.guest?.cleanArrived;
@@ -330,7 +366,7 @@ let elapsed=0,last=0,request=0,foodType='flakes',feeding=false;
 let dark=saved('reef-light')==='night'?1:0;
 let quality=saved('reef-quality')==='low'?'low':'high',samples=0,sampleTime=0;
 let schoolTarget=point(4.3,4.7,2.4),schoolChange=3;
-const eaten={clown:0,tang:0,goby:0,school:0,yellow:0,anthias:0,gramma:0,cardinal:0};
+const eaten={clown:0,tang:0,goby:0,school:0,yellow:0,anthias:0,gramma:0,cardinal:0,firefish:0,angel:0};
 
 function project(p){
   const s=focal/(14-p.z);
@@ -573,6 +609,8 @@ function blocked(p,pad){
 }
 function choose(f){
   if(f.kind==='clown')return point(random(-4.3,-1.62),random(1.18,2.77),random(1.68,3.8));
+  if(f.kind==='firefish')return point(random(-1.06,1.72),random(1.75,3.24),random(2.07,3.4));
+  if(f.kind==='angel')return point(random(-5.9,-1.76),random(2.12,4.52),random(1.74,3.62));
   if(f.kind==='gramma')return point(random(-.55,1.9),random(1.13,2.55),random(1.55,2.62));
   if(f.kind==='cardinal')return point(random(2.42,4.52),random(2.12,3.5),random(2.55,3.68));
   if(f.kind==='goby')return point(clamp(f.p.x+random(-2.2,2.2),-4.9,4.9),random(.35,.68),random(1.8,3.9));
@@ -690,7 +728,7 @@ function stepFish(f,dt,center,flow){
   f.appetite=Math.min(1,f.appetite+dt*.038);
   if(elapsed>f.next||length(relative(f.goal,f.p))<.32){
     f.goal=choose(f);f.next=elapsed+random(4.5,9.2);
-    if(f.kind!=='school'&&Math.random()<.30)f.pause=elapsed+random(.5,1.4);
+    if(f.kind!=='school'&&Math.random()<(f.kind==='firefish'?.64:.30))f.pause=elapsed+random(.5,f.kind==='firefish'?2.4:1.4);
   }
   let target=null,best=Infinity;
   for(const morsel of food){
@@ -811,7 +849,7 @@ function outline(){
   ctx.bezierCurveTo(-.15,.59,.56,.45,.73,.03);
   ctx.closePath();
 }
-const atlasTiles={clown:[0,0],tang:[1,0],yellow:[2,0],goby:[0,1],school:[1,1],anthias:[2,1],gramma:[0,2],cardinal:[1,2]};
+const atlasTiles={clown:[0,0],tang:[1,0],yellow:[2,0],goby:[0,1],school:[1,1],anthias:[2,1],gramma:[0,2],cardinal:[1,2],firefish:[2,2],angel:[0,3]};
 let fishLayer,fish3D;
 function createFishRenderer(){
   const view=document.createElement('canvas');
@@ -909,7 +947,7 @@ function createFishRenderer(){
   paint.drawImage(fishAtlas,0,0);
   const rgba=paint.getImageData(0,0,sampler.width,sampler.height).data;
   const meshes={};
-  const columns=46,rings=20,tw=sampler.width/3,th=sampler.height/3;
+  const columns=46,rings=20,tw=sampler.width/3,th=sampler.height/4;
   for(const [kind,[tileX,tileY]] of Object.entries(atlasTiles)){
     const vertices=[],indices=[];
     let min=tw-1,max=0;
@@ -919,7 +957,7 @@ function createFishRenderer(){
     const halfWidth=(max-min)*.5;
     if(halfWidth<4)continue;
     let cheek=null;
-    const eyePosition={clown:.91,tang:.86,yellow:.84,goby:.91,school:.91,anthias:.90,gramma:.90,cardinal:.85}[kind];
+    const eyePosition={clown:.91,tang:.86,yellow:.84,goby:.91,school:.91,anthias:.90,gramma:.90,cardinal:.85,firefish:.92,angel:.86}[kind];
     for(let col=0;col<=columns;col++){
       const u=col/columns;
       const x=Math.round(min+(max-min)*u);
@@ -933,7 +971,7 @@ function createFishRenderer(){
       if(bottom<top){top=th*.5;bottom=top+1;}
       const mid=(top+bottom)*.5;
       const radius=Math.max(1,(bottom-top)*.5);
-      const fullness={goby:.26,clown:.34,school:.24,tang:.26,yellow:.245,anthias:.27,gramma:.28,cardinal:.31}[kind];
+      const fullness={goby:.26,clown:.34,school:.24,tang:.26,yellow:.245,anthias:.27,gramma:.28,cardinal:.31,firefish:.24,angel:.29}[kind];
       const upperHead=Math.exp(-((u-.71)**2)/.049);
       const volume=Math.sin(Math.PI*u)**.92*fullness*(.74+.28*upperHead+.2*u);
       const tailTaper=clamp((u-.19)*4.0,.06,1);
@@ -1008,7 +1046,7 @@ function createFishRenderer(){
 
 function drawTexturedFish(f,q){
   const [col,row]=atlasTiles[f.kind];
-  const tileWidth=fishAtlas.naturalWidth/3,tileHeight=fishAtlas.naturalHeight/3;
+  const tileWidth=fishAtlas.naturalWidth/3,tileHeight=fishAtlas.naturalHeight/4;
   const {v,phase}=f;
   const speed=length(v);
   const facing=f.facing<0?-1:1;
@@ -1263,7 +1301,7 @@ if(ctx){
   fishAtlas.onload=()=>{
     try{fish3D=createFishRenderer();}catch(error){console.warn('Tryb zgodności grafiki ryb',error);}
   };
-  fishAtlas.src=fishSource?.content||'./ryby.png?v=10';
+  fishAtlas.src=fishSource?.content||'./ryby.png?v=11';
   toggleLight(lightMode);updateMenu();resize();
   window.addEventListener('resize',resize);
   document.addEventListener('visibilitychange',()=>{
