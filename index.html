@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=9">
+<link rel="stylesheet" href="./style.css?v=10">
 <title>Morskie Akwarium</title>
 </head>
 <body>
@@ -21,12 +21,20 @@
     <div class="control-row" role="group" aria-label="Oświetlenie">
       <button id="day" type="button" aria-pressed="true">Dzień</button>
       <button id="night" type="button" aria-pressed="false">Noc</button>
+      <button id="auto-light" type="button" aria-pressed="false">Cykl światła</button>
     </div>
     <div class="control-row">
       <button id="feed" type="button" aria-pressed="false">Nakarm ryby</button>
       <button id="share" type="button">Udostępnij</button>
       <button id="full" type="button" aria-label="Pełny ekran" title="Pełny ekran" hidden>⛶</button>
     </div>
+    <label class="camera-control" for="camera">Kamera
+      <select id="camera">
+        <option value="tank">Cały zbiornik</option>
+        <option value="anemone">Ukwiał</option>
+        <option value="station">Stacja czyszczenia</option>
+      </select>
+    </label>
     <div id="foods" role="group" aria-label="Rodzaj pokarmu" hidden>
       <button data-food="flakes" type="button" aria-pressed="true">Płatki</button>
       <button data-food="algae" type="button" aria-pressed="false">Algi nori</button>
@@ -42,7 +50,7 @@
 <p id="error" role="alert" hidden>Nie udało się uruchomić sceny 3D. Akwarium wymaga przeglądarki z obsługą Canvas.</p>
 
 </main>
-<script type="module" src="./aquarium.js?v=9"></script>
+<script type="module" src="./aquarium.js?v=10"></script>
 </body></html>
 
 

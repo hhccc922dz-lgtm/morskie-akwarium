@@ -25,3 +25,7 @@ button[aria-pressed=true]{background:#356569;color:#fff}
 #error{position:absolute;inset:40% 15% auto;text-align:center;z-index:3}
 .feeding canvas{cursor:crosshair}
 [hidden]{display:none!important}
+.camera-control{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.camera-control select{min-height:44px;min-width:0;flex:1;background:#173940;border:1px solid #94d8d442;color:inherit;font:inherit;border-radius:12px;padding:0 10px}
+.camera-control select:focus-visible{outline:2px solid #f5e49a;outline-offset:3px}
+@media(max-height:460px){#controls{max-height:calc(100dvh - 68px);overflow:auto}}

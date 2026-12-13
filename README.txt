@@ -20,3 +20,6 @@ pokolca, a szybko opadający granulat denny jest dla babki.
 Skała jest nieruchomym zdjęciem. Wydzielone fragmenty żywych korali mają osobne maski.
 Ryby korzystają z siatek 3D i materiału kryjącego w WebGL. Na urządzeniach bez
 WebGL działa tryb zgodności z teksturami 2D i tą samą symulacją ruchu.
+
+W lewym górnym rogu są trzy kadry kamery i opcjonalny cykl oświetlenia.
+Krewetki mają stację czyszczenia. Ryby podpływają do niej między karmieniami.
