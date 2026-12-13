@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#062832;color:#f4fffa}
+body{margin:0;overflow:hidden}
+main{width:100%;height:100dvh;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 48% 0%,#288885,#062832 70%)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+main:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,#00171dbc,transparent 23%,transparent 73%,#001117c4)}
+header,footer{position:absolute;z-index:2;pointer-events:none}
+header{inset:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) auto max(24px,env(safe-area-inset-left));display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:13px}
+.brand img{width:45px;height:45px;border:1px solid #89e0d68a;border-radius:50%}
+h1{font-family:Georgia,serif;font-size:clamp(25px,3.8vw,52px);font-weight:400;line-height:.96;letter-spacing:-.045em;margin:0;text-shadow:0 2px 20px #021d25}
+footer{bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;display:grid;justify-items:center;gap:10px}
+.dock,.light{display:flex;gap:5px;padding:5px;border:1px solid #94d8d442;border-radius:100px;background:#082a32d9;backdrop-filter:blur(12px);box-shadow:0 9px 35px #00101750;pointer-events:auto}
+button{color:inherit;border:0;border-radius:100px;background:transparent;font:600 14px system-ui;cursor:pointer;min-height:44px;padding:0 15px}
+button:hover{background:#75c5be32}
+button:focus-visible,canvas:focus-visible{outline:2px solid #f5e49a;outline-offset:3px}
+.light button[aria-pressed=true]{background:#356569;color:#fff}
+#feed{background:#c9f6df;color:#092f32;padding-inline:24px}
+#feed[aria-pressed=true]{background:#fce4a2}
+#full{font-size:23px}
+#feed-help{margin:0;color:#e5fff7;font-size:14px;text-shadow:0 1px 5px #000;background:#082a32d9;border-radius:20px;padding:5px 13px}
+#feed-help:empty{display:none}
+#error{position:absolute;inset:40% 15% auto;text-align:center;z-index:3}
+.feeding canvas{cursor:crosshair}
+@media(max-width:520px){header{left:16px;right:16px}.brand img{width:33px;height:33px}.brand{gap:7px}.light button{padding-inline:10px;font-size:13px}}
+[hidden]{display:none!important}
+#foods{display:flex;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px);gap:4px;padding:4px;border:1px solid #94d8d442;border-radius:22px;background:#082a32ed;pointer-events:auto}
+#foods button{padding-inline:13px}
+#foods button[aria-pressed=true]{background:#356569;color:#fff}
