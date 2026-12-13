@@ -1,6 +1,6 @@
 const prefix='morskie-akwarium-';
-const cacheName=prefix+'8';
-const shell=['./','./index.html','./style.css','./aquarium.js?v=8','./aquarium.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./rafa.jpg','./ryby.png'];
+const cacheName=prefix+'9';
+const shell=['./','./index.html','./style.css?v=9','./style.css','./aquarium.js?v=9','./aquarium.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./rafa.jpg','./ryby.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(shell)).then(()=>self.skipWaiting()));
 });
@@ -17,6 +17,7 @@ self.addEventListener('fetch',event=>{
     return await cache.match(event.request)||fetch(event.request);
   }));
 });
+
 
 
 

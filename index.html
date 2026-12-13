@@ -8,18 +8,41 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=9">
 <title>Morskie Akwarium</title>
 </head>
 <body>
 <main id="tank" aria-label="Wirtualne akwarium morskie">
 <canvas id="water" aria-label="Rafa koralowa i pływające ryby"></canvas>
-<header><div class="brand"><img src="./icon-192.png" alt=""><h1>Morskie<br>Akwarium</h1></div>
-<div class="light" role="group" aria-label="Oświetlenie"><button id="day" aria-pressed="true">☀ <span>Dzień</span></button><button id="night" aria-pressed="false">☾ <span>Noc</span></button></div></header>
+<h1 class="screen-reader">Morskie Akwarium</h1>
+<div id="corner">
+  <button id="controls-toggle" type="button" aria-expanded="false" aria-controls="controls" aria-label="Sterowanie akwarium" title="Sterowanie akwarium">☰</button>
+  <div id="controls" hidden>
+    <div class="control-row" role="group" aria-label="Oświetlenie">
+      <button id="day" type="button" aria-pressed="true">Dzień</button>
+      <button id="night" type="button" aria-pressed="false">Noc</button>
+    </div>
+    <div class="control-row">
+      <button id="feed" type="button" aria-pressed="false">Nakarm ryby</button>
+      <button id="share" type="button">Udostępnij</button>
+      <button id="full" type="button" aria-label="Pełny ekran" title="Pełny ekran" hidden>⛶</button>
+    </div>
+    <div id="foods" role="group" aria-label="Rodzaj pokarmu" hidden>
+      <button data-food="flakes" type="button" aria-pressed="true">Płatki</button>
+      <button data-food="algae" type="button" aria-pressed="false">Algi nori</button>
+      <button data-food="pellets" type="button" aria-pressed="false">Granulat denny</button>
+    </div>
+    <p id="feed-help" aria-live="polite"></p>
+    <label id="share-fallback" hidden>Adres akwarium
+      <input id="share-link" type="url" readonly>
+    </label>
+    <p id="share-status" class="screen-reader" aria-live="polite"></p>
+  </div>
+</div>
 <p id="error" role="alert" hidden>Nie udało się uruchomić sceny 3D. Akwarium wymaga przeglądarki z obsługą Canvas.</p>
-<footer><p id="feed-help" aria-live="polite"></p><div id="foods" role="group" aria-label="Rodzaj pokarmu" hidden><button data-food="flakes" aria-pressed="true">Płatki</button><button data-food="algae" aria-pressed="false">Algi nori</button><button data-food="pellets" aria-pressed="false">Granulat denny</button></div><div class="dock"><button id="feed" aria-pressed="false">Nakarm ryby</button><button id="full" aria-label="Pełny ekran" title="Pełny ekran" hidden>⛶</button></div></footer>
+
 </main>
-<script type="module" src="./aquarium.js?v=8"></script>
+<script type="module" src="./aquarium.js?v=9"></script>
 </body></html>
 
 

@@ -335,6 +335,67 @@ foods.addEventListener('click',event=>{
 });
 get('day').onclick=()=>toggleLight(false);
 get('night').onclick=()=>toggleLight(true);
+const corner=get('corner'), controls=get('controls'), controlButton=get('controls-toggle');
+const shareButton=get('share'), shareFallback=get('share-fallback'), shareLink=get('share-link'), shareStatus=get('share-status');
+const shareAddress='https://hhccc922dz-lgtm.github.io/morskie-akwarium/';
+let controlsPinned=false;
+
+function showControls(open){
+  controls.hidden=!open;
+  controlButton.setAttribute('aria-expanded',String(open));
+}
+corner.addEventListener('pointerenter',event=>{
+  if(event.pointerType==='mouse')showControls(true);
+});
+corner.addEventListener('pointerleave',event=>{
+  if(event.pointerType==='mouse'&&!controlsPinned)showControls(false);
+});
+controlButton.onclick=()=>{
+  controlsPinned=!controlsPinned;
+  showControls(controlsPinned);
+};
+canvas.addEventListener('pointerdown',()=>{
+  controlsPinned=false;
+  showControls(false);
+});
+corner.addEventListener('focusin',event=>{
+  if(event.target!==controlButton)showControls(true);
+});
+corner.addEventListener('focusout',event=>{
+  if(event.relatedTarget&&!corner.contains(event.relatedTarget)&&!controlsPinned)showControls(false);
+});
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||controls.hidden)return;
+  if(corner.contains(document.activeElement))controlButton.focus();
+  controlsPinned=false;
+  showControls(false);
+});
+
+shareButton.onclick=async()=>{
+  shareFallback.hidden=true;
+  shareStatus.textContent='';
+  if(typeof navigator.share==='function'){
+    try{
+      await navigator.share({title:'Morskie Akwarium',url:shareAddress});
+      return;
+    }catch(error){
+      if(error.name==='AbortError')return;
+    }
+  }
+  try{
+    await navigator.clipboard.writeText(shareAddress);
+    shareStatus.textContent='Link skopiowany';
+    shareButton.textContent='Skopiowano';
+    setTimeout(()=>{shareButton.textContent='Udostępnij';},1800);
+  }catch{
+    controlsPinned=true;
+    showControls(true);
+    shareFallback.hidden=false;
+    shareLink.value=shareAddress;
+    shareLink.focus();
+    shareLink.select();
+  }
+};
 const full=get('full');
 if(document.fullscreenEnabled){
   full.hidden=false;
@@ -672,7 +733,7 @@ function createFishRenderer(){
         float spread=clamp((abs(p.z)-.13)*3.2,0.,1.);
         float finSide=sign(p.z);
         float stroke=sin(swim.x*1.6+finSide*.98);
-        p.z+=finSide*spread*(stroke*.077+maneuver.y*finSide*.114);
+        p.z+=finSide*spread*(stroke*.049+maneuver.y*finSide*.084);
         p.y+=spread*cos(swim.x*1.6+finSide)*.081;
         p.x+=spread*stroke*.05;
       }
@@ -766,9 +827,9 @@ function createFishRenderer(){
       if(bottom<top){top=th*.5;bottom=top+1;}
       const mid=(top+bottom)*.5;
       const radius=Math.max(1,(bottom-top)*.5);
-      const fullness=kind==='goby'?.49:kind==='clown'?.59:kind==='school'?.48:.50;
-      const volume=Math.sin(Math.PI*u)**.61*fullness*(.88+.20*u);
-      const tailTaper=clamp((u-.16)*4.2,.09,1);
+      const fullness={goby:.31,clown:.37,school:.25,tang:.29,yellow:.27,anthias:.29}[kind];
+      const volume=Math.sin(Math.PI*u)**.82*fullness*(.82+.24*u);
+      const tailTaper=clamp((u-.19)*4.0,.06,1);
       if(col===Math.round(columns*eyePosition)){
         cheek={x:u*2-1,y:(th*.5-mid+radius*.24)/halfWidth,z:volume*.95};
       }
@@ -776,7 +837,8 @@ function createFishRenderer(){
         const angle=ring/rings*Math.PI*2;
         const c=Math.cos(angle),z=Math.sin(angle);
         const yy=mid-radius*c;
-        vertices.push(u*2-1,(th*.5-yy)/halfWidth,z*volume*tailTaper,
+        const ridge=1-.27*Math.abs(c)**1.35;
+        vertices.push(u*2-1,(th*.5-yy)/halfWidth,z*volume*tailTaper*ridge,
           (u-.5)*.62,c*.81,z,(tileX*tw+x+.5)/sampler.width,(tileY*th+yy+.5)/sampler.height,
           clamp((1-Math.abs(c))*tailTaper,0,1));
         if(col<columns&&ring<rings){
@@ -850,7 +912,7 @@ function drawTexturedFish(f,q){
   }
   const g=fishLayer.getContext('2d'),layerWidth=fishLayer.width,layerHeight=fishLayer.height;
   g.clearRect(0,0,layerWidth,layerHeight);
-  const width=320*(.43+broadside*.57);
+  const width=320*(.31+broadside*.69);
   const height=226*(1+.11*(1-broadside));
   const stride=quality==='low'?13:24;
   const block=width/stride,sourceBlock=tileWidth/stride;
@@ -880,7 +942,7 @@ function drawTexturedFish(f,q){
   const far=clamp((1.1-f.p.z)*.046,0,.28);
   if(far>0){g.fillStyle='rgba(12,21,24,'+far+')';g.fillRect(0,0,layerWidth,layerHeight);}
   g.globalCompositeOperation='source-over';
-  const scale=size*2.15/320;
+  const scale=size*1.94/320;
   ctx.save();ctx.translate(q.x,q.y);
   ctx.rotate(-clamp(v.y/Math.max(.5,speed),-.53,.53)*facing*.72+f.bank);
   ctx.scale(facing,1);
@@ -892,7 +954,7 @@ function drawFish(f){
   const {p,v,kind,profile,size,phase}=f,q=project(p);
   if(fish3D?.draw(f)){
     const size=q.s*f.size;
-    ctx.drawImage(fish3D.canvas,q.x-size*1.35,q.y-size*1.10,size*2.7,size*2.2);
+    ctx.drawImage(fish3D.canvas,q.x-size*1.22,q.y-size*.992,size*2.44,size*1.984);
     return;
   }
   if(fishAtlas.naturalWidth){drawTexturedFish(f,q);return;}
